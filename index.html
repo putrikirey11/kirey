@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kirey · Personal Operating System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface2: #F0EDE6;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --text: #1A1814;
+  --text2: #6B6760;
+  --text3: #A8A49E;
+  --teal: #1D9E75;
+  --teal-light: #E1F5EE;
+  --teal-mid: #9FE1CB;
+  --purple: #534AB7;
+  --purple-light: #EEEDFE;
+  --amber: #BA7517;
+  --amber-light: #FAEEDA;
+  --red: #A32D2D;
+  --red-light: #FCEBEB;
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --pink: #993556;
+  --pink-light: #FBEAF0;
+  --r: 16px;
+  --rm: 10px;
+  --rs: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* Auth Screen */
+.auth-screen {
+  display: none;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.auth-screen.show { display: flex; }
+
+.auth-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 2rem;
+  width: 100%;
+  max-width: 380px;
+}
+
+.auth-box h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -.02em;
+  margin-bottom: .5rem;
+}
+
+.auth-box p {
+  font-size: 14px;
+  color: var(--text2);
+  margin-bottom: 1.5rem;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 1rem;
+}
+
+.auth-field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.auth-input {
+  padding: 10px 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--rm);
+  font-size: 14px;
+  background: var(--surface2);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+}
+
+.auth-input:focus {
+  border-color: var(--teal-mid);
+  background: var(--surface);
+}
+
+.auth-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: var(--rm);
+  background: var(--teal);
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all .15s;
+  margin-bottom: .5rem;
+}
+
+.auth-btn:hover { background: #188860; }
+.auth-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.auth-toggle {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text2);
+}
+
+.auth-toggle button {
+  background: none;
+  border: none;
+  color: var(--teal);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.auth-msg {
+  padding: 10px 12px;
+  border-radius: var(--rm);
+  background: var(--red-light);
+  color: var(--red);
+  font-size: 13px;
+  margin-bottom: 1rem;
+  display: none;
+}
+
+.auth-msg.show { display: block; }
+
+/* Layout */
+.app { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 2rem 0;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 0 1.5rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+
+.sidebar-logo h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -.02em;
+  color: var(--text);
+}
+
+.sidebar-logo p {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.sidebar-user {
+  padding: 0 1.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+  font-size: 12px;
+}
+
+.sidebar-user p {
+  color: var(--text3);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.sidebar-user strong {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  margin-bottom: 8px;
+  word-break: break-all;
+}
+
+.logout-btn {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text2);
+  font-family: 'DM Sans', sans-serif;
+  transition: all .15s;
+}
+
+.logout-btn:hover {
+  background: var(--red-light);
+  color: var(--red);
+  border-color: var(--red-light);
+}
+
+.nav-group { margin-bottom: .25rem; }
+
+.nav-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: .5rem 1.5rem .25rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: .5rem 1.5rem;
+  font-size: 13.5px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+  border-left: 2px solid transparent;
+  user-select: none;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+
+.nav-item.on {
+  background: var(--teal-light);
+  color: var(--teal);
+  border-left-color: var(--teal);
+  font-weight: 500;
+}
+
+.nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+/* Main content */
+.main {
+  margin-left: 220px;
+  flex: 1;
+  padding: 2.5rem 3rem;
+  max-width: 860px;
+}
+
+/* Pages */
+.page { display: none; }
+.page.on { display: block; }
+
+/* Typography */
+.page-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: -.02em;
+  margin-bottom: .25rem;
+  line-height: 1.2;
+}
+
+.page-sub {
+  font-size: 14px;
+  color: var(--text2);
+  margin-bottom: 2rem;
+}
+
+h2 {
+  font-size: 17px;
+  font-weight: 500;
+  margin: 1.5rem 0 .75rem;
+  color: var(--text);
+}
+
+h3 {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin: 1.25rem 0 .5rem;
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.5rem;
+  margin-bottom: .75rem;
+}
+
+.soft {
+  background: var(--surface2);
+  border-radius: var(--rm);
+  padding: .875rem 1.125rem;
+  margin-bottom: .5rem;
+}
+
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+/* Badges */
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.bt { background: var(--teal-light); color: var(--teal); }
+.bp { background: var(--purple-light); color: var(--purple); }
+.ba { background: var(--amber-light); color: var(--amber); }
+.br { background: var(--red-light); color: var(--red); }
+.bb { background: var(--blue-light); color: var(--blue); }
+.bpk { background: var(--pink-light); color: var(--pink); }
+
+/* Checklist */
+ul.cl { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+ul.cl li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 14px; line-height: 1.5;
+}
+
+ul.cl li::before {
+  content: "○"; color: var(--text3); font-size: 13px;
+  flex-shrink: 0; margin-top: 1px;
+}
+
+/* Steps */
+.step { display: flex; gap: 12px; margin-bottom: .75rem; }
+
+.sn {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--surface2); border: 1px solid var(--border2);
+  font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: var(--text2); margin-top: 1px;
+}
+
+.st { font-size: 14px; line-height: 1.6; padding-top: 3px; }
+
+/* Affirmations */
+.aff {
+  font-size: 15px; line-height: 1.8;
+  padding: .875rem 1.25rem;
+  border-radius: var(--rm);
+  background: var(--surface2);
+  margin-bottom: .5rem;
+  border-left: 3px solid var(--border2);
+}
+
+.big-aff {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px; line-height: 1.6;
+  padding: 1.5rem;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 1rem;
+  font-weight: 400;
+  letter-spacing: -.01em;
+}
+
+/* Divider */
+.div { height: 1px; background: var(--border); margin: 1.25rem 0; }
+
+/* Metrics */
+.metric {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--rm);
+  padding: 1rem 1.25rem;
+  text-align: center;
+}
+
+.mv { font-size: 26px; font-weight: 300; letter-spacing: -.02em; }
+.ml { font-size: 11px; color: var(--text3); margin-top: 3px; text-transform: uppercase; letter-spacing: .04em; }
+
+/* Progress bar */
+.pbar-wrap {
+  background: var(--surface2);
+  border-radius: 4px; height: 6px;
+  overflow: hidden; margin: .5rem 0;
+}
+
+.pbar { height: 100%; border-radius: 4px; background: var(--teal-mid); transition: width .3s; }
+
+/* Emergency card */
+.emergency {
+  border: 1.5px solid #F5C4B3;
+  border-radius: var(--r);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  background: var(--surface);
+}
+
+/* Reality check table */
+.rc-row {
+  display: flex; align-items: flex-start; gap: 1rem;
+  padding: .625rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.rc-row:last-child { border-bottom: none; }
+
+.rc-label { width: 90px; flex-shrink: 0; font-weight: 500; font-size: 12px; }
+
+/* Energy buttons */
+.energy-btn {
+  width: 100%; text-align: left; padding: 1rem 1.25rem;
+  border-radius: var(--rm); border: 1px solid var(--border);
+  background: var(--surface); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; color: var(--text); margin-bottom: 8px;
+  transition: all .15s; display: flex; align-items: center; gap: 10px;
+}
+
+.energy-btn:hover { background: var(--surface2); border-color: var(--border2); }
+
+.energy-btn .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+.energy-result { display: none; margin-top: .75rem; }
+.energy-result.show { display: block; }
+
+/* Workout */
+.wk-tabs { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+
+.wk-tab {
+  padding: .5rem 1rem; border-radius: 20px;
+  border: 1px solid var(--border2); background: var(--surface);
+  font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  color: var(--text2); transition: all .15s;
+}
+
+.wk-tab:hover { background: var(--surface2); }
+.wk-tab.act { background: var(--teal-light); color: var(--teal); border-color: var(--teal-mid); font-weight: 500; }
+
+.ex-card {
+  border: 1px solid var(--border);
+  border-radius: var(--rm);
+  padding: 1rem 1.25rem;
+  margin-bottom: .625rem;
+  background: var(--surface);
+}
+
+.ex-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: .625rem; }
+.ex-name { font-size: 14px; font-weight: 500; }
+
+.ex-muscle {
+  font-size: 11px; background: var(--surface2);
+  padding: 2px 8px; border-radius: 20px; color: var(--text3);
+}
+
+.sets-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.set-pill { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+
+.set-circle {
+  width: 50px; height: 50px; border-radius: 50%;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500; color: var(--text2);
+  background: var(--surface2); transition: all .2s; user-select: none;
+}
+
+.set-circle.done { background: var(--teal-light); color: var(--teal); border-color: var(--teal-mid); }
+.set-label { font-size: 10px; color: var(--text3); }
+
+.warmup-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13px; padding: 5px 12px; border-radius: 20px;
+  border: 1px solid var(--border); margin: 3px;
+  background: var(--surface); cursor: pointer; transition: all .15s;
+}
+
+.warmup-pill.done { background: var(--teal-light); color: var(--teal); border-color: var(--teal-mid); }
+
+.warmup-dot { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--border2); flex-shrink: 0; transition: all .15s; }
+.warmup-pill.done .warmup-dot { background: var(--teal); border-color: var(--teal); }
+
+.week-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
+
+.week-card {
+  border: 1px solid var(--border); border-radius: var(--rm);
+  padding: 1rem; text-align: center; cursor: pointer; transition: all .15s;
+  background: var(--surface);
+}
+
+.week-card:hover { background: var(--surface2); }
+.week-card.done { background: var(--teal-light); border-color: var(--teal-mid); }
+.week-card .wc-icon { font-size: 20px; margin-bottom: 6px; }
+.week-card .wc-name { font-size: 13px; font-weight: 500; }
+.week-card.done .wc-name { color: var(--teal); }
+.week-card .wc-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.week-card.done .wc-sub { color: var(--teal); }
+
+.rest-bar {
+  display: none; align-items: center; gap: 12px;
+  padding: .75rem 1.25rem; background: var(--teal-light);
+  border-radius: var(--rm); margin-top: .75rem;
+  font-size: 14px; color: var(--teal);
+}
+
+.rest-bar.show { display: flex; }
+.rest-count { font-size: 22px; font-weight: 300; min-width: 36px; }
+
+.rest-stop {
+  margin-left: auto; font-size: 12px; padding: 4px 10px;
+  border-radius: 20px; border: 1px solid var(--teal-mid);
+  background: transparent; color: var(--teal); cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Protein tracker */
+.pt-input-row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-top: 1rem; }
+.pt-field { display: flex; flex-direction: column; gap: 4px; }
+
+.pt-field label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+
+.pt-input {
+  font-size: 14px; padding: 8px 12px;
+  border: 1px solid var(--border2); border-radius: var(--rm);
+  background: var(--surface2); color: var(--text);
+  font-family: 'DM Sans', sans-serif; outline: none;
+}
+
+.pt-input:focus { border-color: var(--teal-mid); }
+
+.pt-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: .5rem 0; border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.pt-item:last-child { border-bottom: none; }
+
+.pt-remove {
+  margin-left: auto; background: none; border: none;
+  color: var(--text3); cursor: pointer; font-size: 18px;
+  line-height: 1; padding: 0 4px;
+}
+
+.pt-remove:hover { color: var(--red); }
+
+/* Diving */
+.dive-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: .875rem 0; border-bottom: 1px solid var(--border);
+}
+
+.dive-check {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 1.5px solid var(--border2); flex-shrink: 0;
+  cursor: pointer; transition: all .2s; margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+.dive-check.done { background: var(--teal); border-color: var(--teal); color: white; }
+.dive-name { font-size: 14px; font-weight: 500; }
+.dive-desc { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+/* OCD examples */
+.ocd-card {
+  border-radius: var(--rm); overflow: hidden;
+  border: 1px solid var(--border); margin-bottom: .75rem;
+}
+
+.ocd-row { display: flex; gap: 0; }
+
+.ocd-type {
+  width: 90px; flex-shrink: 0; padding: .75rem 1rem;
+  font-size: 11px; font-weight: 500; letter-spacing: .04em;
+  display: flex; align-items: center;
+}
+
+.ocd-type.obs { background: var(--red-light); color: var(--red); }
+.ocd-type.kom { background: var(--amber-light); color: var(--amber); }
+.ocd-type.alt { background: var(--teal-light); color: var(--teal); }
+
+.ocd-content { padding: .75rem 1rem; font-size: 13.5px; line-height: 1.5; border-left: 1px solid var(--border); }
+
+/* Spiritual */
+.spirit-block {
+  border-left: 3px solid var(--teal-mid);
+  padding: .75rem 1.25rem;
+  margin-bottom: .625rem;
+  border-radius: 0 var(--rm) var(--rm) 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-left-color: var(--teal-mid);
+}
+
+/* Home checklist */
+.home-check {
+  display: flex; align-items: center; gap: 10px;
+  padding: .5rem 0; border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.home-check:last-child { border-bottom: none; }
+
+.home-dot {
+  width: 18px; height: 18px; border-radius: 4px;
+  border: 1.5px solid var(--border2); flex-shrink: 0;
+  transition: all .2s; display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+}
+
+.home-dot.done { background: var(--teal); border-color: var(--teal); color: white; }
+.home-label { font-size: 14px; cursor: pointer; }
+.home-label.done { text-decoration: line-through; color: var(--text3); }
+
+/* Btn */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: .5rem 1rem; border-radius: var(--rm);
+  border: 1px solid var(--border2); background: var(--surface);
+  font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  color: var(--text); transition: all .15s;
+}
+
+.btn:hover { background: var(--surface2); }
+.btn-teal { background: var(--teal); color: white; border-color: var(--teal); }
+.btn-teal:hover { background: #188860; }
+
+/* Mobile */
+.hamburger { display: none; }
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform .25s; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 1.25rem; }
+  .hamburger {
+    display: flex; position: fixed; top: 1rem; left: 1rem; z-index: 200;
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    align-items: center; justify-content: center; cursor: pointer; font-size: 18px;
+  }
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 99; }
+  .overlay.show { display: block; }
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+.sync-status {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  font-size: 12px;
+  color: var(--teal);
+  padding: 8px 12px;
+  background: var(--teal-light);
+  border-radius: 20px;
+  z-index: 50;
+  display: none;
+}
+
+.sync-status.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- Auth Screen -->
+<div class="auth-screen show" id="authScreen">
+  <div class="auth-box">
+    <h1 id="authTitle">Masuk ke Kirey</h1>
+    <p id="authDesc">Sinkronisasi data di semua device</p>
+    
+    <div class="auth-msg" id="authMsg"></div>
+    
+    <div class="auth-field">
+      <label>Email</label>
+      <input type="email" class="auth-input" id="authEmail" placeholder="nama@email.com">
+    </div>
+    
+    <div class="auth-field">
+      <label>Password</label>
+      <input type="password" class="auth-input" id="authPassword" placeholder="••••••••">
+    </div>
+    
+    <button class="auth-btn" id="authBtn" onclick="authLogin()">Masuk</button>
+    
+    <div class="auth-toggle">
+      <span id="authToggleText">Belum punya akun? </span>
+      <button onclick="toggleAuthMode()" id="authToggleBtn">Daftar</button>
+    </div>
+  </div>
+</div>
+
+<!-- App Screen -->
+<div class="app" style="display:none" id="appScreen">
+  <div class="hamburger" onclick="toggleSidebar()" id="hamburger">☰</div>
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h1>Kirey</h1>
+      <p>Personal OS · 2025</p>
+    </div>
+
+    <div class="sidebar-user">
+      <p>Logged in as</p>
+      <strong id="userEmail"></strong>
+      <button class="logout-btn" onclick="authLogout()">Logout</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Crisis</div>
+      <div class="nav-item on" onclick="go('emergency')"><span class="nav-icon">🆘</span> Emergency</div>
+      <div class="nav-item" onclick="go('now')"><span class="nav-icon">💡</span> What Now?</div>
+      <div class="nav-item" onclick="go('reality')"><span class="nav-icon">🔍</span> Reality Check</div>
+      <div class="nav-item" onclick="go('giveup')"><span class="nav-icon">🌧</span> Give Up Mode</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Protokol</div>
+      <div class="nav-item" onclick="go('ocd')"><span class="nav-icon">🧠</span> OCD</div>
+      <div class="nav-item" onclick="go('anxiety')"><span class="nav-icon">💨</span> Anxiety</div>
+      <div class="nav-item" onclick="go('rel')"><span class="nav-icon">💛</span> Relationship</div>
+      <div class="nav-item" onclick="go('sosmed')"><span class="nav-icon">📵</span> Sosmed</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Fisik</div>
+      <div class="nav-item" onclick="go('fitness')"><span class="nav-icon">🏋️</span> Fitness</div>
+      <div class="nav-item" onclick="go('protein')"><span class="nav-icon">🥗</span> Protein</div>
+      <div class="nav-item" onclick="go('diving')"><span class="nav-icon">🤿</span> Diving</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Kehidupan</div>
+      <div class="nav-item" onclick="go('ielts')"><span class="nav-icon">📖</span> IELTS</div>
+      <div class="nav-item" onclick="go('spiritual')"><span class="nav-icon">🕌</span> Spiritual</div>
+      <div class="nav-item" onclick="go('home')"><span class="nav-icon">🏡</span> Rumah</div>
+      <div class="nav-item" onclick="go('recovery')"><span class="nav-icon">🎬</span> Recovery</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Mindset</div>
+      <div class="nav-item" onclick="go('anti')"><span class="nav-icon">🌱</span> Anti-Perfeksionisme</div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+<!-- EMERGENCY -->
+<div class="page on" id="page-emergency">
+  <div class="page-title">Emergency Card</div>
+  <p class="page-sub">Baca ini ketika tidak baik-baik saja. Kurang dari 2 menit.</p>
+
+  <div class="emergency">
+    <p style="font-size:18px;font-family:'DM Serif Display',serif;font-weight:400;margin-bottom:.75rem;line-height:1.5">Hei. Kamu sedang berjuang sekarang.<br>Dan itu tidak apa-apa.</p>
+    <p style="font-size:14px;color:var(--text2);line-height:1.8">Kamu tidak harus menyelesaikan apapun sekarang. Kamu tidak harus baik-baik saja. Kamu hanya perlu melewati momen ini — satu detik, satu napas, satu langkah.</p>
+  </div>
+
+  <h2>Lakukan ini sekarang</h2>
+  <div class="step"><div class="sn">1</div><div class="st"><strong>Napas.</strong> Tarik dalam 4 detik → tahan 4 → buang 6. Ulangi 3 kali.</div></div>
+  <div class="step"><div class="sn">2</div><div class="st"><strong>Sentuh sesuatu.</strong> Pegang cangkir, sentuh meja, peluk kucing. Kembali ke tubuh.</div></div>
+  <div class="step"><div class="sn">3</div><div class="st"><strong>Satu pertanyaan:</strong> "Apakah saya dalam bahaya nyata sekarang?" — Jika tidak, kamu bisa melewati ini.</div></div>
+  <div class="step"><div class="sn">4</div><div class="st"><strong>Pilih satu:</strong> Minum air. Duduk di luar 5 menit. Hubungi seseorang. Main dengan kucing.</div></div>
+
+  <div class="div"></div>
+  <h2>Jika ini tentang OCD</h2>
+  <div class="aff">Ini OCD yang berbicara, bukan fakta. Rasa cemasnya nyata, ceritanya tidak. Jangan lakukan kompulsi — biarkan cemas itu hadir tanpa kamu ikuti.</div>
+
+  <h2>Jika ini tentang pasangan</h2>
+  <div class="aff">Reaksi pertamamu bukan responmu yang terbaik. Tunggu 30 menit sebelum melakukan apapun. Nilai kamu tidak ditentukan oleh respons orang lain.</div>
+
+  <h2>Jika ini tentang merasa tertinggal</h2>
+  <div class="aff">Kamu melihat hasil akhir orang lain, bukan perjalanannya. Kamu berjalan di jalurmu. Kecepatan yang berbeda bukan berarti tertinggal.</div>
+
+  <div class="div"></div>
+  <div class="big-aff">Kamu sudah melewati hari-hari berat sebelumnya.<br>Kamu akan melewati ini juga.</div>
+</div>
+
+<!-- WHAT NOW -->
+<div class="page" id="page-now">
+  <div class="page-title">What Should I Do Now?</div>
+  <p class="page-sub">Ketika bingung harus mulai dari mana — pilih kondisimu sekarang.</p>
+
+  <button class="energy-btn" onclick="showE('low')">
+    <span class="dot" style="background:#E24B4A"></span> Energi rendah — lelah, sedih, atau tidak mood
+  </button>
+  <button class="energy-btn" onclick="showE('mid')">
+    <span class="dot" style="background:#EF9F27"></span> Energi sedang — oke tapi tidak bersemangat
+  </button>
+  <button class="energy-btn" onclick="showE('high')">
+    <span class="dot" style="background:#1D9E75"></span> Energi tinggi — siap melakukan sesuatu
+  </button>
+
+  <div class="energy-result" id="er-low">
+    <div class="card" style="border-left:3px solid var(--red-light)">
+      <span class="badge br" style="margin-bottom:.75rem;display:inline-block">Energi Rendah</span>
+      <h2 style="margin-top:0">Survival dulu</h2>
+      <ul class="cl">
+        <li>Minum air putih sekarang</li>
+        <li>Makan sesuatu — apapun, asal cukup</li>
+        <li>Mandi (kalau belum)</li>
+        <li>Jalan kaki 10 menit di luar</li>
+        <li>Setelah itu: nonton, tidur siang, atau main kucing</li>
+      </ul>
+      <div class="soft" style="margin-top:1rem">
+        <p style="font-size:13px;color:var(--text2)">Tidak ada target hari ini selain tetap berfungsi. Gym, IELTS, dan semua yang lain bisa menunggu.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="energy-result" id="er-mid">
+    <div class="card" style="border-left:3px solid var(--amber-light)">
+      <span class="badge ba" style="margin-bottom:.75rem;display:inline-block">Energi Sedang</span>
+      <h2 style="margin-top:0">Pilih satu hal utama</h2>
+      <ul class="cl">
+        <li>Kalau ada gym hari ini → pergi gym</li>
+        <li>Kalau tidak ada gym → jalan kaki + IELTS 15 menit</li>
+        <li>Kalau ada pekerjaan rumah → selesaikan satu saja</li>
+        <li>Setelah satu hal selesai → recovery bebas</li>
+      </ul>
+      <div class="soft" style="margin-top:1rem">
+        <p style="font-size:13px;color:var(--text2)">Satu hal utama yang selesai sudah cukup untuk hari ini.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="energy-result" id="er-high">
+    <div class="card" style="border-left:3px solid var(--teal-light)">
+      <span class="badge bt" style="margin-bottom:.75rem;display:inline-block">Energi Tinggi</span>
+      <h2 style="margin-top:0">Manfaatkan tapi jangan habiskan</h2>
+      <ul class="cl">
+        <li>Gym atau latihan fisik</li>
+        <li>IELTS 30 menit</li>
+        <li>Latihan napas diving</li>
+        <li>Pekerjaan rumah yang tertunda</li>
+        <li>Simpan 30% energi untuk recovery malam</li>
+      </ul>
+      <div class="soft" style="margin-top:1rem">
+        <p style="font-size:13px;color:var(--text2)">Energi tinggi bukan berarti harus dihabiskan. Jaga supaya besok juga masih bisa berjalan.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REALITY CHECK -->
+<div class="page" id="page-reality">
+  <div class="page-title">Reality Check</div>
+  <p class="page-sub">Pisahkan fakta dari cerita yang dibuat kepalamu.</p>
+
+  <h2>Trigger hubungan</h2>
+  <div class="card">
+    <div style="font-size:13px;color:var(--text3);margin-bottom:1rem">Situasi: Pasangan tidak membalas pesan / terasa cuek</div>
+    <div class="rc-row"><span class="rc-label" style="color:var(--teal)">✓ Fakta</span><span>Ia tidak membalas pesan selama X jam</span></div>
+    <div class="rc-row"><span class="rc-label" style="color:var(--amber)">≈ Asumsi</span><span>"Dia pasti marah / tidak peduli / sudah berubah"</span></div>
+    <div class="rc-row"><span class="rc-label" style="color:var(--red)">⚡ Ketakutan</span><span>"Dia akan meninggalkan saya"</span></div>
+    <div class="rc-row"><span class="rc-label" style="color:var(--purple)">◎ Kebutuhan</span><span>Rasa aman dan kepastian</span></div>
+    <div class="soft" style="margin-top:1rem">
+      <p style="font-size:13px;color:var(--text2)"><strong>Cek:</strong> Apakah ada bukti konkret untuk asumsi itu? Jika tidak ada — itu bukan fakta.</p>
+    </div>
+  </div>
+
+  <h2>Trigger rasa tertinggal</h2>
+  <div class="card">
+    <div style="font-size:13px;color:var(--text3);margin-bottom:1rem">Situasi: Mendengar teman menikah / melihat pencapaian orang lain</div>
+    <div class="rc-row"><span class="rc-label" style="color:var(--teal)">✓ Fakta</span><span>Mereka menikah / mendapat promosi / terlihat bahagia</span></div>
+    <div class="rc-row"><span class="rc-label" style="color:var(--amber)">≈ Asumsi</span><span>"Berarti saya tertinggal / belum cukup baik"</span></div>
+    <div class="rc-row"><span class="rc-label" style="color:var(--red)">⚡ Ketakutan</span><span>"Saya tidak akan pernah mencapai itu"</span></div>
+    <div class="rc-row"><span class="rc-label" style="color:var(--purple)">◎ Kebutuhan</span><span>Pengakuan bahwa perjalananku juga valid</span></div>
+    <div class="soft" style="margin-top:1rem">
+      <p style="font-size:13px;color:var(--text2)">Pencapaian mereka bukan bukti kekuranganmu. Garis finish orang berbeda-beda.</p>
+    </div>
+  </div>
+</div>
+
+<!-- GIVE UP -->
+<div class="page" id="page-giveup">
+  <div class="page-title">When I Want to Give Up</div>
+  <p class="page-sub">Baca ini sebelum membuat keputusan apapun.</p>
+
+  <div class="big-aff">Perasaan ingin menyerah adalah sinyal bahwa kamu butuh istirahat — bukan bukti bahwa kamu memang harus berhenti.</div>
+
+  <h2>Tanda-tanda burnout</h2>
+  <ul class="cl" style="margin-bottom:1.25rem">
+    <li>Semua hal terasa berat, bahkan yang biasanya mudah</li>
+    <li>Sulit berkonsentrasi pada hal apapun</li>
+    <li>Merasa kosong atau tidak peduli</li>
+    <li>Tubuh lelah meski sudah tidur cukup</li>
+    <li>Tidak ada yang terasa bermakna</li>
+    <li>Ingin menghilang atau sendirian terus</li>
+  </ul>
+
+  <h2>Tanda sedang emosional (bukan fakta)</h2>
+  <ul class="cl" style="margin-bottom:1.25rem">
+    <li>Semua terasa sangat buruk dan permanen</li>
+    <li>Ingin langsung mengakhiri sesuatu</li>
+    <li>Kata-kata dalam pikiran terasa absolut: "selalu", "tidak pernah", "semua"</li>
+    <li>Pikiran berputar tanpa bisa berhenti</li>
+  </ul>
+
+  <h2 style="color:var(--red)">Keputusan yang tidak boleh dibuat saat kondisi ini</h2>
+  <div class="soft" style="border-left:3px solid #F09595">
+    <ul class="cl">
+      <li>Mengakhiri hubungan</li>
+      <li>Berhenti dari program gym atau kebiasaan yang sudah berjalan</li>
+      <li>Keputusan karir atau keuangan besar</li>
+      <li>Membalas pesan yang memicu emosi</li>
+      <li>Unfollow/block orang secara impulsif</li>
+    </ul>
+  </div>
+
+  <div class="div"></div>
+  <h2>Yang perlu dilakukan sekarang</h2>
+  <div class="step"><div class="sn">1</div><div class="st">Tunda semua keputusan besar minimal 24 jam</div></div>
+  <div class="step"><div class="sn">2</div><div class="st">Penuhi kebutuhan dasar: makan, minum, tidur</div></div>
+  <div class="step"><div class="sn">3</div><div class="st">Lakukan satu hal fisik: jalan kaki, mandi, angkat sesuatu</div></div>
+  <div class="step"><div class="sn">4</div><div class="st">Hubungi seseorang yang aman — bukan untuk solusi, tapi untuk didengar</div></div>
+  <div class="step"><div class="sn">5</div><div class="st">Baru setelah kondisi lebih stabil, evaluasi situasinya</div></div>
+
+  <div class="div"></div>
+  <div class="aff">Menyerah saat kondisi terbaikmu terasa berbeda dari menyerah saat kondisi terburukmu. Tunggu dulu.</div>
+</div>
+
+<!-- OCD -->
+<div class="page" id="page-ocd">
+  <div class="page-title">OCD Protocol</div>
+  <p class="page-sub">Pendekatan ERP — bukan melawan cemas, tapi tidak mengikutinya</p>
+
+  <div class="soft">
+    <p style="font-size:13px;color:var(--text2);line-height:1.7"><strong>ERP (Exposure & Response Prevention)</strong> bekerja dengan membiarkan pikiran obsesif hadir tanpa melakukan kompulsi. Tujuannya bukan menghilangkan pikiran — tapi membuktikan bahwa kamu bisa menghadapinya tanpa harus "aman" dulu.</p>
+  </div>
+
+  <h2>Contoh obsesi & respons sehat</h2>
+  <div class="ocd-card">
+    <div class="ocd-row"><div class="ocd-type obs">Obsesi</div><div class="ocd-content">"Apakah saya sudah mengunci pintu?"</div></div>
+    <div class="ocd-row"><div class="ocd-type kom">Kompulsi</div><div class="ocd-content">Kembali mengecek pintu berkali-kali</div></div>
+    <div class="ocd-row"><div class="ocd-type alt">Alternatif</div><div class="ocd-content">Cek satu kali, lalu pergi meski cemas masih ada</div></div>
+  </div>
+  <div class="ocd-card">
+    <div class="ocd-row"><div class="ocd-type obs">Obsesi</div><div class="ocd-content">"Hubungan ini pasti akan berakhir buruk"</div></div>
+    <div class="ocd-row"><div class="ocd-type kom">Kompulsi</div><div class="ocd-content">Meminta reassurance dari pasangan berulang kali</div></div>
+    <div class="ocd-row"><div class="ocd-type alt">Alternatif</div><div class="ocd-content">Tahan dorongan minta reassurance, biarkan ketidakpastian hadir</div></div>
+  </div>
+  <div class="ocd-card">
+    <div class="ocd-row"><div class="ocd-type obs">Obsesi</div><div class="ocd-content">"Saya pasti telah menyakiti seseorang"</div></div>
+    <div class="ocd-row"><div class="ocd-type kom">Kompulsi</div><div class="ocd-content">Mengulang kejadian di kepala, meminta maaf berlebihan</div></div>
+    <div class="ocd-row"><div class="ocd-type alt">Alternatif</div><div class="ocd-content">Akui pikiran tanpa menyelidikinya, lanjutkan aktivitas</div></div>
+  </div>
+
+  <div class="div"></div>
+  <h2>Langkah ERP saat OCD muncul</h2>
+  <div class="step"><div class="sn">1</div><div class="st"><strong>Label:</strong> "Ini pikiran OCD, bukan fakta." Tidak perlu debat.</div></div>
+  <div class="step"><div class="sn">2</div><div class="st"><strong>Biarkan hadir:</strong> Tidak dilawan, tidak diikuti. Seperti awan yang lewat.</div></div>
+  <div class="step"><div class="sn">3</div><div class="st"><strong>Tunda kompulsi:</strong> Mulai 5 menit. Bertahap diperpanjang.</div></div>
+  <div class="step"><div class="sn">4</div><div class="st"><strong>Tetap lakukan aktivitas:</strong> Kecemasan akan turun sendiri jika tidak dikompensasi.</div></div>
+  <div class="step"><div class="sn">5</div><div class="st"><strong>Apresiasi:</strong> Kamu baru melakukan hal yang paling sulit — tidak mengikuti OCD.</div></div>
+
+  <div class="aff" style="margin-top:.75rem">Ketidakpastian adalah bagian dari hidup, bukan sesuatu yang harus diselesaikan OCD. Kamu bisa hidup dengan tidak tahu — dan itu tidak berbahaya.</div>
+</div>
+
+<!-- ANXIETY -->
+<div class="page" id="page-anxiety">
+  <div class="page-title">Anxiety Protocol</div>
+  <p class="page-sub">Saat cemas naik dan pikiran mulai spiral</p>
+
+  <div class="step"><div class="sn">1</div><div class="st"><strong>Stop.</strong> Tidak ada yang perlu diputuskan dalam 5 menit ke depan.</div></div>
+  <div class="step"><div class="sn">2</div><div class="st"><strong>Napas kotak:</strong> Hirup 4 detik → tahan 4 → buang 6 detik. Tiga kali.</div></div>
+  <div class="step"><div class="sn">3</div><div class="st"><strong>5-4-3-2-1:</strong> 5 hal yang bisa dilihat → 4 disentuh → 3 didengar → 2 dicium → 1 dirasakan.</div></div>
+  <div class="step"><div class="sn">4</div><div class="st"><strong>Tanya:</strong> "Apakah ini bahaya nyata sekarang, atau pikiran tentang kemungkinan?"</div></div>
+  <div class="step"><div class="sn">5</div><div class="st"><strong>Bergerak:</strong> Jalan kaki 10 menit. Tubuh yang bergerak membantu pikiran yang terjebak.</div></div>
+
+  <div class="div"></div>
+  <div class="aff">Anxiety terasa seperti darurat. Tapi tubuhmu aman. Pikiran ini akan berlalu.</div>
+</div>
+
+<!-- RELATIONSHIP -->
+<div class="page" id="page-rel">
+  <div class="page-title">Relationship Trigger</div>
+  <p class="page-sub">Saat pasangan cuek atau avoidant — sebelum bereaksi</p>
+
+  <div class="soft" style="border-left:3px solid var(--pink-light)">
+    <p style="font-size:15px;line-height:1.7">Reaksi pertamamu bukan responmu yang terbaik. <strong>Tunggu 30 menit</strong> sebelum melakukan atau mengirimkan apapun.</p>
+  </div>
+
+  <div class="step"><div class="sn">1</div><div class="st"><strong>Jangan kirim pesan dulu.</strong> Set timer 30 menit.</div></div>
+  <div class="step"><div class="sn">2</div><div class="st"><strong>Akui perasaan:</strong> "Saya merasa _____ karena saya membutuhkan _____."</div></div>
+  <div class="step"><div class="sn">3</div><div class="st"><strong>Reality check:</strong> Apa fakta? Apa asumsi? Buka halaman Reality Check.</div></div>
+  <div class="step"><div class="sn">4</div><div class="st"><strong>Isi kebutuhanmu sendiri:</strong> Minum, makan, jalan, hubungi teman.</div></div>
+  <div class="step"><div class="sn">5</div><div class="st"><strong>Jika masih perlu bicara:</strong> Gunakan kalimat "Saya merasa..." bukan "Kamu selalu..."</div></div>
+
+  <div class="div"></div>
+  <div class="aff">Nilai saya tidak ditentukan oleh respons orang lain. Saya tetap utuh bahkan tanpa perhatiannya sekarang.</div>
+  <div class="aff">Ketergantungan emosional berkurang bukan dengan tidak peduli — tapi dengan belajar memenuhi kebutuhanku sendiri terlebih dulu.</div>
+</div>
+
+<!-- SOSMED -->
+<div class="page" id="page-sosmed">
+  <div class="page-title">Social Media Protocol</div>
+  <p class="page-sub">Saat melihat pencapaian orang lain atau kabar pernikahan</p>
+
+  <div class="step"><div class="sn">1</div><div class="st"><strong>Tutup dulu.</strong> Kamu tidak harus selesai melihat semua konten itu.</div></div>
+  <div class="step"><div class="sn">2</div><div class="st"><strong>Akui perasaannya.</strong> Iri atau sedih itu manusiawi. Tidak perlu malu.</div></div>
+  <div class="step"><div class="sn">3</div><div class="st"><strong>Ingat:</strong> Kamu melihat highlight reel — bukan kehidupan nyata mereka.</div></div>
+  <div class="step"><div class="sn">4</div><div class="st"><strong>Lihat progresmu sendiri.</strong> Kamu sudah jauh lebih jauh dari yang kamu kira.</div></div>
+
+  <div class="div"></div>
+  <h2>Aturan sosmed yang melindungimu</h2>
+  <ul class="cl">
+    <li>Tidak buka Instagram sebelum jam 09.00</li>
+    <li>Tidak buka Instagram setelah jam 21.00</li>
+    <li>Maksimal 20 menit per sesi — gunakan timer</li>
+    <li>Jika perasaan memburuk setelah buka sosmed → tutup dan grounding</li>
+    <li>Mute atau unfollow tanpa rasa bersalah — ini sehat, bukan kejam</li>
+  </ul>
+
+  <div class="div"></div>
+  <div class="aff">Jalurku berbeda, waktuku berbeda, dan itu tidak apa-apa.</div>
+</div>
+
+<!-- FITNESS -->
+<div class="page" id="page-fitness">
+  <div class="page-title">Fitness Dashboard</div>
+  <p class="page-sub" id="fit-sub">Loading...</p>
+
+  <div class="grid3" id="fit-metrics" style="margin-bottom:.75rem"></div>
+  <div class="pbar-wrap"><div class="pbar" id="fit-bar"></div></div>
+  <p style="font-size:12px;color:var(--text3);margin-top:4px;margin-bottom:1.5rem" id="fit-pct"></p>
+
+  <div class="div"></div>
+  <h2>Minggu ini</h2>
+  <div class="week-grid" id="week-grid"></div>
+
+  <div class="div"></div>
+  <h2>Workout hari ini</h2>
+  <div class="wk-tabs">
+    <button class="wk-tab" onclick="loadW('A')" id="tab-A">Workout A</button>
+    <button class="wk-tab" onclick="loadW('B')" id="tab-B">Workout B</button>
+    <button class="wk-tab" onclick="loadW('C')" id="tab-C">Workout C</button>
+  </div>
+  <div id="wk-display"><p style="font-size:14px;color:var(--text3)">Pilih workout di atas untuk mulai.</p></div>
+  <div class="rest-bar" id="rest-bar">
+    <span>⏱ Istirahat</span>
+    <span class="rest-count" id="rest-count">60</span>
+    <span style="font-size:13px">detik</span>
+    <button class="rest-stop" onclick="stopRest()">stop</button>
+  </div>
+</div>
+
+<!-- PROTEIN -->
+<div class="page" id="page-protein">
+  <div class="page-title">Protein Tracker</div>
+  <p class="page-sub">Fleksibel — tambah apa yang kamu makan hari ini</p>
+
+  <div class="grid3" style="margin-bottom:.75rem">
+    <div class="metric"><div class="mv" id="pt-total">0</div><div class="ml">gram hari ini</div></div>
+    <div class="metric"><div class="mv">100</div><div class="ml">target harian</div></div>
+    <div class="metric"><div class="mv" id="pt-sisa">100</div><div class="ml">sisa</div></div>
+  </div>
+  <div class="pbar-wrap"><div class="pbar" id="pt-bar" style="width:0%"></div></div>
+
+  <div id="pt-list" style="margin:1rem 0"></div>
+
+  <div class="pt-input-row">
+    <div class="pt-field" style="flex:1;min-width:140px">
+      <label>Makanan</label>
+      <input class="pt-input" id="pt-name" placeholder="Ayam 150g">
+    </div>
+    <div class="pt-field" style="width:90px">
+      <label>Protein (g)</label>
+      <input class="pt-input" id="pt-gram" type="number" placeholder="25">
+    </div>
+    <button class="btn btn-teal" onclick="addProtein()" style="align-self:flex-end">Tambah</button>
+  </div>
+
+  <div class="div"></div>
+  <h2>Referensi cepat</h2>
+  <div class="card">
+    <ul class="cl">
+      <li>100g dada ayam = 25g protein</li>
+      <li>1 butir telur = 6–7g protein</li>
+      <li>1 scoop whey = 25–27g protein</li>
+      <li>100g tempe = 19g protein</li>
+      <li>100g tahu = 8–10g protein</li>
+    </ul>
+  </div>
+  <div class="soft"><p style="font-size:13px;color:var(--text2)"><strong>Prinsip:</strong> Protein adalah prioritas. Jika hari ini hanya bisa fokus satu hal dari nutrisi — pastikan protein cukup.</p></div>
+</div>
+
+<!-- DIVING -->
+<div class="page" id="page-diving">
+  <div class="page-title">Diving Dashboard</div>
+  <p class="page-sub">Latihan napas — centang yang sudah dilakukan hari ini</p>
+
+  <div class="card" id="diving-list"></div>
+
+  <div class="div"></div>
+  <div class="aff">Napas adalah fondasi. Makin kamu percaya pada napasmu, makin kamu percaya pada dirimu sendiri di air.</div>
+</div>
+
+<!-- IELTS -->
+<div class="page" id="page-ielts">
+  <div class="page-title">IELTS Dashboard</div>
+  <p class="page-sub">Minimum 15 menit/hari — konsistensi lebih penting dari durasi</p>
+
+  <div class="grid2">
+    <div class="soft"><span class="badge bb" style="margin-bottom:6px;display:inline-block">Listening</span><p style="font-size:13px;color:var(--text2)">Podcast, shadowing, practice test</p></div>
+    <div class="soft"><span class="badge bt" style="margin-bottom:6px;display:inline-block">Reading</span><p style="font-size:13px;color:var(--text2)">Artikel akademik, skimming & scanning</p></div>
+    <div class="soft"><span class="badge ba" style="margin-bottom:6px;display:inline-block">Writing</span><p style="font-size:13px;color:var(--text2)">Task 1 atau Task 2, bergantian</p></div>
+    <div class="soft"><span class="badge bp" style="margin-bottom:6px;display:inline-block">Speaking</span><p style="font-size:13px;color:var(--text2)">Bicara sendiri, rekam, evaluate</p></div>
+  </div>
+
+  <div class="div"></div>
+  <div class="soft"><p style="font-size:13px;color:var(--text2)">Kalau capek dan tidak bisa fokus: dengarkan podcast bahasa Inggris 15 menit saja. Itu tetap masuk hitungan.</p></div>
+</div>
+
+<!-- SPIRITUAL -->
+<div class="page" id="page-spiritual">
+  <div class="page-title">Spiritual Dashboard</div>
+  <p class="page-sub">Tidur maksimal 22.00 · Bangun 04.00–04.20</p>
+
+  <div class="card" style="border-left:3px solid var(--teal-mid)">
+    <p style="font-size:13px;color:var(--text2);line-height:1.7"><strong>Prioritas tidur:</strong> Jika ada aktivitas malam yang mengancam tidur sebelum 22.00 — pilih tidur. Semua aktivitas lain bisa menyesuaikan.</p>
+  </div>
+
+  <h2>Rutinitas pagi (04.00–06.00)</h2>
+  <div class="spirit-block"><p style="font-size:14px;font-weight:500">Tahajud</p><p style="font-size:13px;color:var(--text2);margin-top:2px">2–4 rakaat, sesuai kondisi — tidak perlu sempurna</p></div>
+  <div class="spirit-block"><p style="font-size:14px;font-weight:500">Dzikir pagi</p><p style="font-size:13px;color:var(--text2);margin-top:2px">5 menit setelah Subuh — cukup</p></div>
+  <div class="spirit-block"><p style="font-size:14px;font-weight:500">Doa pribadi</p><p style="font-size:13px;color:var(--text2);margin-top:2px">Bicaralah dengan Allah seperti bicara dengan yang paling dekat</p></div>
+
+  <h2>Refleksi malam (sebelum 22.00)</h2>
+  <div class="spirit-block"><p style="font-size:14px;font-weight:500">Satu hal yang saya syukuri hari ini</p><p style="font-size:13px;color:var(--text2);margin-top:2px">Sekecil apapun — tidur nyaman, kucing yang manja, makanan yang enak</p></div>
+  <div class="spirit-block"><p style="font-size:14px;font-weight:500">Satu hal yang ingin saya lepaskan</p><p style="font-size:13px;color:var(--text2);margin-top:2px">Rasa marah, kecewa, atau kecemasan yang tidak perlu dibawa ke besok</p></div>
+  <div class="spirit-block"><p style="font-size:14px;font-weight:500">Doa penutup hari</p><p style="font-size:13px;color:var(--text2);margin-top:2px">Minta ketenangan hati, kekuatan untuk besok, dan rasa cukup</p></div>
+
+  <div class="div"></div>
+  <div class="aff">Allah melihat prosesnya, bukan hanya hasilnya. Hari ini cukup untuk kamu yang sudah berusaha.</div>
+</div>
+
+<!-- HOME -->
+<div class="page" id="page-home">
+  <div class="page-title">Home Management</div>
+  <p class="page-sub">Rumah yang cukup bersih — tidak perlu sempurna</p>
+
+  <h2>Harian</h2>
+  <div class="card" id="home-daily-list"></div>
+
+  <h2>Mingguan</h2>
+  <div class="card" id="home-weekly-list"></div>
+
+  <div class="div"></div>
+  <div class="soft"><p style="font-size:13px;color:var(--text2)">Kerjakan satu per satu. Tidak harus semua hari yang sama.</p></div>
+</div>
+
+<!-- RECOVERY -->
+<div class="page" id="page-recovery">
+  <div class="page-title">Recovery Dashboard</div>
+  <p class="page-sub">Istirahat adalah bagian dari sistem, bukan hadiahnya</p>
+
+  <div class="big-aff">Recovery bukan sesuatu yang harus kamu "earn". Kamu berhak istirahat setiap hari.</div>
+
+  <div class="grid2">
+    <div class="soft"><span class="badge bt" style="margin-bottom:6px;display:inline-block">Nonton film / series</span><p style="font-size:13px;color:var(--text2)">Boleh sepenuhnya menikmati, tanpa rasa bersalah</p></div>
+    <div class="soft"><span class="badge bp" style="margin-bottom:6px;display:inline-block">Baca buku / artikel</span><p style="font-size:13px;color:var(--text2)">Apapun yang menyenangkan — tidak harus "berguna"</p></div>
+    <div class="soft"><span class="badge ba" style="margin-bottom:6px;display:inline-block">Jalan santai</span><p style="font-size:13px;color:var(--text2)">Tanpa target langkah, tanpa earphone kalau perlu</p></div>
+    <div class="soft"><span class="badge bb" style="margin-bottom:6px;display:inline-block">Main dengan kucing</span><p style="font-size:13px;color:var(--text2)">Salah satu terapi terbaik yang ada di rumahmu</p></div>
+    <div class="soft"><span class="badge bpk" style="margin-bottom:6px;display:inline-block">Tidur siang</span><p style="font-size:13px;color:var(--text2)">20–30 menit — supaya malam tetap bisa tidur tepat waktu</p></div>
+    <div class="soft"><span class="badge br" style="margin-bottom:6px;display:inline-block">Tidak melakukan apapun</span><p style="font-size:13px;color:var(--text2)">Ini juga valid dan perlu</p></div>
+  </div>
+</div>
+
+<!-- ANTI -->
+<div class="page" id="page-anti">
+  <div class="page-title">Anti-Perfeksionisme</div>
+  <p class="page-sub">Baca ini ketika terlalu keras pada dirimu sendiri</p>
+
+  <div class="big-aff">Sistem ini bukan hakim. Sistem ini adalah temanmu yang mengingatkan untuk kembali — bukan menyalahkan ketika kamu pergi.</div>
+
+  <div class="aff">Hari yang "tidak produktif" tetap hari yang kamu lewati. Itu sudah cukup untuk dihitung.</div>
+  <div class="aff">Satu kebiasaan kecil selama 6 bulan lebih kuat dari rutinitas sempurna selama 2 minggu.</div>
+  <div class="aff">Kamu tidak berkompetisi dengan siapapun kecuali versi kamu kemarin — dan bahkan itu pun tidak harus menang setiap hari.</div>
+  <div class="aff">Ketika kamu membandingkan dirimu dengan orang lain, kamu sedang membandingkan bagian dalammu dengan tampilan luar mereka.</div>
+
+  <div class="div"></div>
+  <h2>Ketika terlalu mengontrol</h2>
+  <p style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:1rem">Tanya: Apa yang paling buruk bisa terjadi jika saya tidak mengontrol ini? Lalu tanya lagi: Seberapa besar kemungkinan itu benar-benar terjadi?</p>
+
+  <h2>Ketika takut gagal</h2>
+  <p style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:1rem">Gagal berarti kamu sudah coba. Tidak mencoba adalah satu-satunya cara pasti untuk tidak berhasil.</p>
+
+  <h2>Ketika ingin menyerah</h2>
+  <p style="font-size:14px;color:var(--text2);line-height:1.7">Kamu tidak harus selesai hari ini. Kamu hanya perlu melakukan satu hal kecil sekarang. Besok adalah kesempatan baru.</p>
+
+  <div class="div"></div>
+  <p style="font-size:13px;color:var(--text3);text-align:center;padding-bottom:.5rem">Kamu sudah jauh lebih baik dari yang kamu kira.</p>
+</div>
+
+  </main>
+</div>
+
+<div class="sync-status" id="syncStatus">↔️ Syncing...</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, getDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB0757KrVT9K7b9A2onaYSFz8_XS9wUvrU",
+  authDomain: "kirey-operating-systems.firebaseapp.com",
+  projectId: "kirey-operating-systems",
+  storageBucket: "kirey-operating-systems.firebasestorage.app",
+  messagingSenderId: "349408198596",
+  appId: "1:349408198596:web:1075d2e5d9cfe67d6a2e91"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let isAuthMode = false;
+
+// Auth handlers
+async function authLogin() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const msgEl = document.getElementById('authMsg');
+  
+  if (!email || !password) {
+    msgEl.textContent = 'Email dan password harus diisi';
+    msgEl.classList.add('show');
+    return;
+  }
+  
+  try {
+    if (isAuthMode) {
+      await createUserWithEmailAndPassword(auth, email, password);
+      msgEl.textContent = 'Akun berhasil dibuat!';
+      msgEl.style.background = 'var(--teal-light)';
+      msgEl.style.color = 'var(--teal)';
+      msgEl.classList.add('show');
+      setTimeout(() => toggleAuthMode(), 1500);
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+  } catch (error) {
+    msgEl.textContent = error.message;
+    msgEl.classList.add('show');
+  }
+}
+
+function toggleAuthMode() {
+  isAuthMode = !isAuthMode;
+  document.getElementById('authTitle').textContent = isAuthMode ? 'Daftar ke Kirey' : 'Masuk ke Kirey';
+  document.getElementById('authDesc').textContent = isAuthMode ? 'Buat akun baru' : 'Sinkronisasi data di semua device';
+  document.getElementById('authBtn').textContent = isAuthMode ? 'Daftar' : 'Masuk';
+  document.getElementById('authToggleText').textContent = isAuthMode ? 'Sudah punya akun? ' : 'Belum punya akun? ';
+  document.getElementById('authToggleBtn').textContent = isAuthMode ? 'Masuk' : 'Daftar';
+  document.getElementById('authMsg').classList.remove('show');
+}
+
+async function authLogout() {
+  await signOut(auth);
+}
+
+// Auth state listener
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUser = user;
+    document.getElementById('authScreen').classList.remove('show');
+    document.getElementById('appScreen').style.display = 'flex';
+    document.getElementById('userEmail').textContent = user.email;
+    initializeApp();
+    loadAllData();
+  } else {
+    currentUser = null;
+    document.getElementById('authScreen').classList.add('show');
+    document.getElementById('appScreen').style.display = 'none';
+  }
+});
+
+// Data sync functions
+async function saveData(key, value) {
+  if (!currentUser) return;
+  try {
+    const userRef = doc(db, 'users', currentUser.uid);
+    const dataRef = doc(collection(userRef, 'data'), key);
+    await setDoc(dataRef, { value, timestamp: new Date() });
+    showSyncStatus();
+  } catch (error) {
+    console.error('Save error:', error);
+  }
+}
+
+async function loadData(key, defaultValue) {
+  if (!currentUser) return defaultValue;
+  try {
+    const userRef = doc(db, 'users', currentUser.uid);
+    const dataRef = doc(collection(userRef, 'data'), key);
+    const snap = await getDoc(dataRef);
+    return snap.exists() ? snap.data().value : defaultValue;
+  } catch (error) {
+    console.error('Load error:', error);
+    return defaultValue;
+  }
+}
+
+function setupRealtimeSync(key, element) {
+  if (!currentUser) return;
+  const userRef = doc(db, 'users', currentUser.uid);
+  const dataRef = doc(collection(userRef, 'data'), key);
+  
+  onSnapshot(dataRef, (snap) => {
+    if (snap.exists() && snap.data().value) {
+      // Update UI from Firestore
+      console.log(`Synced: ${key}`);
+    }
+  });
+}
+
+function showSyncStatus() {
+  const status = document.getElementById('syncStatus');
+  status.classList.add('show');
+  setTimeout(() => status.classList.remove('show'), 1500);
+}
+
+// App initialization
+function initializeApp() {
+  // Initialize all data from Firebase
+  loadAllData();
+}
+
+async function loadAllData() {
+  // Load protein
+  window.proteins = await loadData('proteins', []);
+  renderProtein();
+  
+  // Load fitness
+  const weekKey = getWeekKey();
+  window.weekState = await loadData('weekState_' + weekKey, { A: false, B: false, C: false });
+  renderWeek();
+  
+  // Load diving
+  const today = new Date().toDateString();
+  window.diveState = await loadData('diveState_' + today, {});
+  renderDive();
+  
+  // Load home
+  window.homeState = await loadData('homeState_' + today, {});
+  renderHome();
+  
+  // Load sets
+  window.setsDone = await loadData('setsDone_' + today, {});
+}
+
+// Protein tracker
+async function addProtein() {
+  const name = document.getElementById('pt-name').value.trim();
+  const gram = parseInt(document.getElementById('pt-gram').value) || 0;
+  if (!name || !gram) return;
+  window.proteins.push({ name, gram });
+  await saveData('proteins', window.proteins);
+  document.getElementById('pt-name').value = '';
+  document.getElementById('pt-gram').value = '';
+  renderProtein();
+}
+
+async function removeProtein(i) {
+  window.proteins.splice(i, 1);
+  await saveData('proteins', window.proteins);
+  renderProtein();
+}
+
+function renderProtein() {
+  const total = window.proteins.reduce((s, p) => s + p.gram, 0);
+  document.getElementById('pt-total').textContent = total;
+  document.getElementById('pt-sisa').textContent = Math.max(0, 100 - total);
+  document.getElementById('pt-bar').style.width = Math.min(100, total) + '%';
+  document.getElementById('pt-list').innerHTML = window.proteins.length
+    ? window.proteins.map((p, i) => `<div class="pt-item"><span style="flex:1">${p.name}</span><span style="font-weight:500">${p.gram}g</span><button class="pt-remove" onclick="removeProtein(${i})">×</button></div>`).join('')
+    : '<p style="font-size:13px;color:var(--text3)">Belum ada makanan yang ditambahkan.</p>';
+}
+
+// Fitness
+const START = new Date('2025-06-04');
+const today = new Date();
+const daysDone = Math.max(0, Math.floor((today - START) / 86400000));
+const daysLeft = Math.max(0, 90 - daysDone);
+const pct = Math.min(100, Math.round(daysDone / 90 * 100));
+document.getElementById('fit-sub').textContent = `Tahap 1 · Hari ke-${daysDone} dari 90 · ${daysLeft} hari tersisa`;
+document.getElementById('fit-metrics').innerHTML = `
+  <div class="metric"><div class="mv">${daysDone}</div><div class="ml">hari berjalan</div></div>
+  <div class="metric"><div class="mv">${daysLeft}</div><div class="ml">hari tersisa</div></div>
+  <div class="metric"><div class="mv">${pct}%</div><div class="ml">progres</div></div>`;
+document.getElementById('fit-bar').style.width = pct + '%';
+document.getElementById('fit-pct').textContent = pct + '% tahap 1 selesai';
+
+function getWeekKey() {
+  const d = new Date(); const jan = new Date(d.getFullYear(), 0, 1);
+  return d.getFullYear() + '-W' + Math.ceil(((d - jan) / 86400000 + jan.getDay() + 1) / 7);
+}
+
+async function toggleWeek(w) {
+  window.weekState[w] = !window.weekState[w];
+  await saveData('weekState_' + getWeekKey(), window.weekState);
+  renderWeek();
+}
+
+function renderWeek() {
+  const total = Object.values(window.weekState).filter(Boolean).length;
+  const subs = { A: 'Shoulder, Chest & Core', B: 'Glutes & Back', C: 'Quad & Power' };
+  document.getElementById('week-grid').innerHTML =
+    ['A','B','C'].map(w => `<div class="week-card ${window.weekState[w]?'done':''}" onclick="toggleWeek('${w}')">
+      <div class="wc-icon">${window.weekState[w]?'✓':'○'}</div>
+      <div class="wc-name">Workout ${w}</div>
+      <div class="wc-sub">${subs[w]}</div>
+    </div>`).join('') +
+    `<div class="metric" style="grid-column:1/-1;text-align:left">
+      <span style="font-size:13px;color:var(--text2)">Total sesi minggu ini: </span>
+      <span style="font-size:17px;font-weight:300">${total} / 3</span>
+      <span style="font-size:12px;color:var(--text3);margin-left:6px">${total===3?'🎉 target tercapai!':total===0?'belum ada sesi':'terus semangat'}</span>
+    </div>`;
+}
+
+// Workouts
+const workouts = {
+  A: { label:'Workout A', focus:'Upper Body Shape + Core Stability',
+    warmup:[{name:'ViPR Hello',detail:'15 reps'},{name:'ViPR Rotate',detail:'15 reps'}],
+    exercises:[
+      {name:'DB Shoulder Press on BOSU',sets:3,reps:'12',muscle:'Bahu'},
+      {name:'ViPR Shoveling / Lateral Glide',sets:3,reps:'12',muscle:'Core & bahu'},
+      {name:'Chest Press Machine',sets:3,reps:'10',muscle:'Dada'},
+      {name:'Rear Delt Machine',sets:3,reps:'15',muscle:'Bahu belakang'},
+      {name:'DB Incline Chest Press',sets:3,reps:'12',muscle:'Dada atas'},
+      {name:'Slam Ball Overhead',sets:3,reps:'15',muscle:'Full body & core'}
+    ]},
+  B: { label:'Workout B', focus:'Lower Body + Posterior Chain',
+    warmup:[{name:'Bird Dog',detail:'15 reps'},{name:'Dead Bug',detail:'15 reps'},{name:'Glute Bridge',detail:'15 reps'},{name:'Plank',detail:'1 menit'}],
+    exercises:[
+      {name:'Smith Machine Squat',sets:3,reps:'12',muscle:'Quad & glutes'},
+      {name:'TRX Plank to Pike',sets:3,reps:'12',muscle:'Core'},
+      {name:'RDL with Kettlebell',sets:3,reps:'12',muscle:'Hamstring & glutes'},
+      {name:'Lat Pulldown',sets:3,reps:'12',muscle:'Punggung atas'},
+      {name:'Hip Abductor',sets:3,reps:'15',muscle:'Glutes samping'},
+      {name:'Seated Row Machine',sets:3,reps:'12',muscle:'Punggung tengah'}
+    ]},
+  C: { label:'Workout C', focus:'Lower Body Quad + Functional Power',
+    warmup:[{name:'Glute Bridge',detail:'beberapa rep'},{name:'Bodyweight Lunges',detail:'beberapa rep'}],
+    exercises:[
+      {name:'Leg Press (High Stance)',sets:3,reps:'12',muscle:'Quad & glutes'},
+      {name:'Equalizer Inverted Row',sets:3,reps:'10',muscle:'Punggung & bicep'},
+      {name:'KB Goblet Lunges',sets:3,reps:'10 each',muscle:'Quad & glutes'},
+      {name:'Leg Curl Machine',sets:3,reps:'12',muscle:'Hamstring'},
+      {name:'Leg Extension Machine',sets:3,reps:'12',muscle:'Quad'},
+      {name:'TRX Chest Press',sets:3,reps:'12',muscle:'Dada & tricep'}
+    ]}
+};
+
+let restInterval = null;
+
+function loadW(w) {
+  ['A','B','C'].forEach(x => document.getElementById('tab-'+x).classList.remove('act'));
+  document.getElementById('tab-'+w).classList.add('act');
+  const wk = workouts[w];
+  let html = `<div style="margin-bottom:1rem"><span class="badge bt">${wk.label}</span> <span style="font-size:13px;color:var(--text2)">${wk.focus}</span></div>`;
+  html += `<h3>Warm Up</h3><div style="margin-bottom:1.25rem">`;
+  wk.warmup.forEach((wu,i) => {
+    html += `<span class="warmup-pill" id="wu-${w}-${i}" onclick="toggleWU('${w}',${i})"><span class="warmup-dot"></span>${wu.name} <span style="color:var(--text3);font-size:12px">${wu.detail}</span></span>`;
+  });
+  html += `</div><h3>Training · 60 detik istirahat antar set</h3>`;
+  wk.exercises.forEach((ex,ei) => {
+    html += `<div class="ex-card"><div class="ex-head"><span class="ex-name">${ex.name}</span><span class="ex-muscle">${ex.muscle}</span></div><div class="sets-row">`;
+    for (let s=1; s<=ex.sets; s++) {
+      const sk = `${w}-${ei}-${s}`;
+      html += `<div class="set-pill" onclick="toggleSet('${w}',${ei},${s})"><div class="set-circle ${window.setsDone[sk]?'done':''}" id="sc-${w}-${ei}-${s}">${ex.reps}</div><span class="set-label">set ${s}</span></div>`;
+    }
+    html += `</div></div>`;
+  });
+  html += `<div class="soft" style="margin-top:.75rem"><p style="font-size:13px;color:var(--text2)">Cooling down: Stretching · Tandai workout di tracker minggu ini setelah selesai.</p></div>`;
+  document.getElementById('wk-display').innerHTML = html;
+}
+
+function toggleWU(w,i) { document.getElementById(`wu-${w}-${i}`).classList.toggle('done'); }
+
+async function toggleSet(w,ei,s) {
+  const sk = `${w}-${ei}-${s}`;
+  window.setsDone[sk] = !window.setsDone[sk];
+  await saveData('setsDone_' + today.toDateString(), window.setsDone);
+  document.getElementById(`sc-${w}-${ei}-${s}`).classList.toggle('done', window.setsDone[sk]);
+  if (window.setsDone[sk]) startRest();
+}
+
+function startRest() {
+  stopRest(); let sec = 60;
+  document.getElementById('rest-count').textContent = sec;
+  document.getElementById('rest-bar').classList.add('show');
+  restInterval = setInterval(() => {
+    sec--; document.getElementById('rest-count').textContent = sec;
+    if (sec <= 0) stopRest();
+  }, 1000);
+}
+
+function stopRest() { clearInterval(restInterval); document.getElementById('rest-bar').classList.remove('show'); }
+
+// Diving
+const divingItems = [
+  {id:'sq', name:'Square Breathing', desc:'4–4–4–4 detik · 5 set · Fokus kontrol napas'},
+  {id:'wa', name:'Walking Apnea', desc:'Jalan sambil tahan napas · 20–30 meter per set'},
+  {id:'o2', name:'O2 Table', desc:'6 sesi tahan napas dengan istirahat bervariasi'},
+  {id:'co2', name:'CO2 Table', desc:'8 sesi tahan napas dengan istirahat tetap'}
+];
+
+async function toggleDive(id) {
+  window.diveState[id] = !window.diveState[id];
+  await saveData('diveState_' + today.toDateString(), window.diveState);
+  document.getElementById('dive-' + id).classList.toggle('done', window.diveState[id]);
+  document.getElementById('dive-' + id).textContent = window.diveState[id] ? '✓' : '';
+}
+
+function renderDive() {
+  document.getElementById('diving-list').innerHTML = divingItems.map(d => `
+    <div class="dive-item">
+      <div class="dive-check ${window.diveState[d.id]?'done':''}" id="dive-${d.id}" onclick="toggleDive('${d.id}')">${window.diveState[d.id]?'✓':''}</div>
+      <div><div class="dive-name">${d.name}</div><div class="dive-desc">${d.desc}</div></div>
+    </div>`).join('');
+}
+
+// Home
+const homeDaily = ['Cuci piring','Rapikan rumah','Beri makan & air kucing','Bersihkan litter box'];
+const homeWeekly = ['Nyuci','Setrika','Nyapu','Pel lantai','Bersihkan kandang kucing'];
+
+async function toggleHome(id) {
+  window.homeState[id] = !window.homeState[id];
+  await saveData('homeState_' + today.toDateString(), window.homeState);
+  document.getElementById('hd-' + id).classList.toggle('done', window.homeState[id]);
+  document.getElementById('hl-' + id).classList.toggle('done', window.homeState[id]);
+}
+
+function renderHome() {
+  document.getElementById('home-daily-list').innerHTML = homeDaily.map((t,i) => {
+    const id = 'd'+i; const done = window.homeState[id]||false;
+    return `<div class="home-check" onclick="toggleHome('${id}')"><div class="home-dot ${done?'done':''}" id="hd-${id}">${done?'✓':''}</div><span class="home-label ${done?'done':''}" id="hl-${id}">${t}</span></div>`;
+  }).join('');
+  document.getElementById('home-weekly-list').innerHTML = homeWeekly.map((t,i) => {
+    const id = 'w'+i; const done = window.homeState[id]||false;
+    return `<div class="home-check" onclick="toggleHome('${id}')"><div class="home-dot ${done?'done':''}" id="hd-${id}">${done?'✓':''}</div><span class="home-label ${done?'done':''}" id="hl-${id}">${t}</span></div>`;
+  }).join('');
+}
+
+// Navigation
+function go(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('on'));
+  document.getElementById('page-' + id).classList.add('on');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') === "go('" + id + "')") n.classList.add('on');
+  });
+  if (window.innerWidth <= 768) closeSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function showE(level) {
+  ['low','mid','high'].forEach(l => {
+    document.getElementById('er-' + l).classList.toggle('show', l === level);
+  });
+}
+
+// Export functions to window for inline onclick handlers
+window.addProtein = addProtein;
+window.removeProtein = removeProtein;
+window.toggleWeek = toggleWeek;
+window.loadW = loadW;
+window.toggleWU = toggleWU;
+window.toggleSet = toggleSet;
+window.stopRest = stopRest;
+window.toggleDive = toggleDive;
+window.toggleHome = toggleHome;
+window.go = go;
+window.toggleSidebar = toggleSidebar;
+window.closeSidebar = closeSidebar;
+window.showE = showE;
+window.authLogin = authLogin;
+window.toggleAuthMode = toggleAuthMode;
+window.authLogout = authLogout;
+</script>
+
+</body>
+</html>
